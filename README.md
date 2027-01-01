@@ -1,5 +1,9 @@
 # Obelus
 
+[![check](https://github.com/toneyavuz/obelus/actions/workflows/check.yml/badge.svg)](https://github.com/toneyavuz/obelus/actions/workflows/check.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/toneyavuz/obelus/badge)](https://scorecard.dev/viewer/?uri=github.com/toneyavuz/obelus)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+
 AI writes much of your code. Obelus shows you what became of it, explains it to you aloud, and keeps
 what you approved.
 
@@ -140,9 +144,18 @@ a real assistant and writes down what a person would see and hear, which is the 
 TALK_PROJECT=~/my-project TALK_SAY="what happens on a sale|go on" flutter test tool/talk/talk_test.dart
 ```
 
+## Take part
+
+Report a bug or propose an idea in the [issues](https://github.com/toneyavuz/obelus/issues), questions are welcome there
+too. [CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, [GOVERNANCE.md](GOVERNANCE.md) how decisions are made
+and [SECURITY.md](SECURITY.md) how to report a vulnerability. What changed in each version stands under
+[releases](https://github.com/toneyavuz/obelus/releases).
+
 ## The name
 
-An obelus, ÷, is the mark that scholars in Alexandria set beside a doubtful line of Homer.
+The obelus is one of the oldest review marks. More than two thousand years ago, scholars in
+Alexandria put it beside lines of Homer that they doubted. They did not delete the line, they marked
+it for the reader to judge. It began as a plain stroke and later became ÷.
 
 ## License
 

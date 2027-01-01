@@ -1,5 +1,5 @@
-# A tag like v0.1.0 builds every package and collects them in a draft release. Publishing that draft
-# is done by hand, and then publish.yml sends the npm package.
+# A tag like v0.1.0 on the branch release/0.1 builds every package and collects them in a draft
+# release. Publishing that draft is done by hand, and then publish.yml sends the npm package.
 name: release
 
 on:
@@ -13,7 +13,25 @@ env:
   FLUTTER_VERSION: 3.50.1
 
 jobs:
+  origin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check that the tag names this version
+        run: |
+          version="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: Check that the tag stands on its release branch
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          git merge-base --is-ancestor "$GITHUB_SHA" "origin/release/${version%.*}"
+
   macos:
+    needs: origin
+    environment: signing
     strategy:
       matrix:
         runner: [macos-26, macos-26-intel]
@@ -61,6 +79,7 @@ jobs:
           if-no-files-found: error
 
   linux:
+    needs: origin
     strategy:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
@@ -77,6 +96,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: origin
     strategy:
       matrix:
         runner: [windows-2025, windows-11-arm]
@@ -109,21 +129,25 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: archives
           merge-multiple: true
-      - name: Check that the tag names this version
-        run: |
-          version="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
-          test "$GITHUB_REF_NAME" = "v$version"
       - run: packaging/write-manifests.sh archives
+      - name: Write the checksums
+        run: |
+          tar --directory build/manifests --create --gzip --file archives/manifests.tar.gz .
+          (cd archives && sha256sum -- * > SHA256SUMS)
+      - name: Certify where the files were built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: archives/*
       - name: Collect the draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tar --directory build/manifests --create --gzip --file archives/manifests.tar.gz .
-          (cd archives && sha256sum -- * > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Obelus ${GITHUB_REF_NAME#v}" --generate-notes archives/*

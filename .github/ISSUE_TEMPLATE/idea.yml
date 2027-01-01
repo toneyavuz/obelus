@@ -1,0 +1,15 @@
+name: Idea
+description: Something Obelus should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard today?
+      description: Tell about the last time it happened to you.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
