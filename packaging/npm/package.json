@@ -1,0 +1,24 @@
+{
+  "name": "obelus-review",
+  "version": "0.1.0",
+  "description": "See what AI changed in your code and approve it, talking aloud",
+  "keywords": ["code-review", "claude", "voice", "git"],
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/toneyavuz/obelus",
+  "repository": { "type": "git", "url": "git+https://github.com/toneyavuz/obelus.git", "directory": "packaging/npm" },
+  "bugs": "https://github.com/toneyavuz/obelus/issues",
+  "type": "module",
+  "bin": { "obelus": "dist/launch.js" },
+  "files": ["dist", "archives.json"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

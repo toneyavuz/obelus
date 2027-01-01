@@ -1,0 +1,129 @@
+# A tag like v0.1.0 builds every package and collects them in a draft release. Publishing that draft
+# is done by hand, and then publish.yml sends the npm package.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  macos:
+    strategy:
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+      NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+      NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Take in the signing certificate
+        if: env.CERTIFICATE != ''
+        run: |
+          chain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(uuidgen)"
+          base64 --decode <<< "$CERTIFICATE" > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$chain"
+          security set-keychain-settings -lut 3600 "$chain"
+          security unlock-keychain -p "$password" "$chain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$chain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$chain" > /dev/null
+          security list-keychains -d user -s "$chain" login.keychain-db
+          rm "$RUNNER_TEMP/certificate.p12"
+          identity="$(security find-identity -v -p codesigning "$chain" | awk 'NR == 1 { print $2 }')"
+          echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+      - name: Prepare the check by Apple
+        if: env.NOTARY_KEY != ''
+        run: |
+          base64 --decode <<< "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          xcrun notarytool store-credentials obelus --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER"
+          rm "$RUNNER_TEMP/notary.p8"
+          echo "NOTARY_PROFILE=obelus" >> "$GITHUB_ENV"
+      - run: packaging/build-macos.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.runner }}
+          path: build/release/*
+          if-no-files-found: error
+
+  linux:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --build-arg "FLUTTER_VERSION=$FLUTTER_VERSION" --tag obelus-linux packaging/linux
+      - run: docker run --rm --volume "$PWD:/source" --workdir /source obelus-linux packaging/build-linux.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.runner }}
+          path: build/release/*
+          if-no-files-found: error
+
+  windows:
+    strategy:
+      matrix:
+        runner: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get Flutter
+        shell: pwsh
+        run: |
+          git clone --quiet --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter "$env:RUNNER_TEMP/flutter"
+          "$env:RUNNER_TEMP/flutter/bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Get Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe")) {
+            choco install innosetup --no-progress --yes
+          }
+      - run: packaging/build-windows.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.runner }}
+          path: build/release/*
+          if-no-files-found: error
+
+  draft:
+    needs: [macos, linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+          merge-multiple: true
+      - name: Check that the tag names this version
+        run: |
+          version="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
+          test "$GITHUB_REF_NAME" = "v$version"
+      - run: packaging/write-manifests.sh archives
+      - name: Collect the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar --directory build/manifests --create --gzip --file archives/manifests.tar.gz .
+          (cd archives && sha256sum -- * > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Obelus ${GITHUB_REF_NAME#v}" --generate-notes archives/*

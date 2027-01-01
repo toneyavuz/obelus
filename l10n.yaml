@@ -1,0 +1,7 @@
+arb-dir: lib/language/text
+template-arb-file: obelus_en.arb
+output-dir: lib/language/generated
+output-localization-file: copy.dart
+output-class: Copy
+nullable-getter: false
+use-escaping: true

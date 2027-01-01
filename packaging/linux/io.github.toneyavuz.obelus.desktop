@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Obelus
+Comment=See what AI changed in your code and approve it, talking aloud
+Comment[tr]=Yapay zekânın kodda değiştirdiğini konuşarak inceleyin ve onaylayın
+Exec=/usr/lib/obelus/obelus-app %f
+Icon=obelus
+Terminal=false
+Categories=Development;
+MimeType=inode/directory;
+StartupWMClass=io.github.toneyavuz.obelus

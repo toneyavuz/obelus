@@ -1,0 +1,84 @@
+name: obelus
+description: See what AI changed in your code and approve it, talking aloud.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/obelus_core
+
+dependencies:
+  collection: ^1.19.0
+  cupertino_ui: any
+  desktop_drop: ^0.8.0
+  file_selector: ^1.0.3
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.3.1
+  flutter_soloud: ^5.6.1
+  flutter_svg: ^2.6.0
+  flutter_tts: ^4.2.5
+  intl: any
+  material_ui: ^1.11.1
+  obelus_core: ^0.1.0
+  path: ^1.9.1
+  re_highlight: ^0.0.3
+  record: ^7.2.0
+  sherpa_onnx: ^2.0.4
+  wakelock_plus: ^1.8.0
+  window_manager: ^0.5.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true
+
+flutter:
+  generate: true
+  assets:
+    - assets/icon/
+    - assets/theme/
+  fonts:
+    - family: Google Sans
+      fonts:
+        - asset: assets/font/google-sans-400.ttf
+          weight: 400
+        - asset: assets/font/google-sans-500.ttf
+          weight: 500
+        - asset: assets/font/google-sans-600.ttf
+          weight: 600
+    - family: Google Sans Code
+      fonts:
+        - asset: assets/font/google-sans-code-400.ttf
+          weight: 400
+        - asset: assets/font/google-sans-code-500.ttf
+          weight: 500
+        - asset: assets/font/google-sans-code-600.ttf
+          weight: 600
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/font/jetbrains-mono-400.ttf
+          weight: 400
+        - asset: assets/font/jetbrains-mono-600.ttf
+          weight: 600
+    - family: Fira Code
+      fonts:
+        - asset: assets/font/fira-code-400.ttf
+          weight: 400
+        - asset: assets/font/fira-code-600.ttf
+          weight: 600
+    - family: Codicon
+      fonts:
+        - asset: assets/font/codicon.ttf
+    - family: Seti
+      fonts:
+        - asset: assets/icon/seti.ttf
