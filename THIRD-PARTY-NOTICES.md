@@ -12,7 +12,7 @@ Obelus is licensed under the GNU AGPL, version 3, see [LICENSE](LICENSE). It is 
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | Microsoft Corporation |
 | [SoLoud](https://github.com/jarikomppa/soloud) | zlib | Jari Komppa |
 | [miniaudio](https://github.com/mackron/miniaudio) | MIT No Attribution | David Reid |
-| [Google Sans](https://github.com/googlefonts/googlesans), [Google Sans Code](https://github.com/googlefonts/googlesans-code), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [Fira Code](https://github.com/tonsky/FiraCode) | SIL Open Font License 1.1 | Their Project Authors, see `assets/font` |
+| [Google Sans](https://github.com/googlefonts/googlesans), [Google Sans Code](https://github.com/googlefonts/googlesans-code), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [Fira Code](https://github.com/tonsky/FiraCode) | SIL Open Font License 1.1 | Their Project Authors, see `assets/font` and `site/font` |
 | [Codicons](https://github.com/microsoft/vscode-codicons), the icons of the interface, `@vscode/codicons` 0.0.45, unchanged | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Microsoft Corporation |
 | [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) | MIT | 2025 Material Extensions |
 | [Seti UI](https://github.com/jesseweed/seti-ui), as packed for [VS Code](https://github.com/microsoft/vscode) | MIT | 2014 Jesse Weed, Microsoft Corporation |

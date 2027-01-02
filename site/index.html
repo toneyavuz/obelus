@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obelus: hear what AI wrote before you approve it</title>
+<meta name="description" content="A free desktop program that talks you through the code AI wrote, line by line, and keeps what you approved. For macOS, Windows and Linux.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="name" href="#"><img src="mark.svg" alt="" width="36" height="36">Obelus</a>
+  <nav><a href="#download">Download</a><a href="https://github.com/toneyavuz/obelus">GitHub</a></nav>
+</header>
+
+<main>
+  <section class="opening wrap">
+    <h1>Hear what AI wrote before you approve it</h1>
+    <p class="lead">Obelus goes through the changed code with you, aloud. You ask, it answers, and nothing counts as reviewed until you say so.</p>
+    <div class="get">
+      <a class="button" id="main-download" href="#download">Download Obelus</a>
+      <p id="main-note">Free and open source, for macOS, Windows and Linux. <a href="#download">All downloads</a></p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Listen to Obelus explain a change">
+    <div class="stage" id="stage">
+      <div class="stage-top">
+        <p><span class="path">src/day/</span>day.service.ts</p>
+        <button class="approve" id="approve" type="button">Approve</button>
+      </div>
+      <pre class="code" tabindex="0" aria-label="The code being explained"><code><span class="line" data-line="6"><i>6</i>  <b class="k">async</b> <b class="f">close</b>(day: <b class="t">string</b>): <b class="t">Promise</b>&lt;<b class="t">number</b>&gt; {</span><span class="line" data-line="7"><i>7</i>    <b class="k">const</b> sales = <b class="c">await</b> <b class="v">this</b>.store.<b class="f">salesOf</b>(day);<em>[45.1, 45.2]</em></span><span class="line" data-line="8"><i>8</i>    <b class="k">const</b> total = sales.<b class="f">reduce</b>((sum, sale) =&gt; sum + sale.amount, <b class="n">0</b>);<em>90.30000000000001</em></span><span class="line" data-line="9"><i>9</i>    <b class="c">await</b> <b class="v">this</b>.<b class="f">markClosed</b>(day);</span><span class="line" data-line="10"><i>10</i>    <b class="c">return</b> total;<em>90.30000000000001</em></span><span class="line" data-line="11"><i>11</i>  }</span></code></pre>
+      <p class="said" id="said" aria-live="polite">Press play and listen. This is the computer voice you hear in Obelus, explaining a change in a coffee shop’s code.</p>
+      <div class="player">
+        <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path class="is-play" d="M8 5.5v13l10.5-6.5z"/><path class="is-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg></button>
+        <div class="tape" id="tape"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap map">
+    <div>
+      <h2>See what still waits for you</h2>
+      <p>Every bar is a file. Approve one and it turns green. When AI changes it later, it turns orange and waits for you again.</p>
+    </div>
+    <img src="map.png" width="2490" height="930" alt="The map of a project with 186 files. 23 changed and are orange, 70 are reviewed and green, 93 were never reviewed and are grey.">
+  </section>
+
+  <section class="wrap download" id="download">
+    <h2>Download</h2>
+    <p>Version <span data-version></span>. <a id="notes" href="#">What is new</a></p>
+    <div class="table" id="table"></div>
+    <div class="brew" id="brew">
+      <p>With Homebrew</p>
+      <code id="brew-line">brew install --cask toneyavuz/tap/obelus</code>
+      <button type="button" id="copy">Copy</button>
+    </div>
+  </section>
+
+  <section class="wrap facts">
+    <div>
+      <h2>What you need</h2>
+      <p>git, and one of Claude Code, Codex or Antigravity for Gemini. Obelus works with the one you already have, on your own plan.</p>
+    </div>
+    <div>
+      <h2>What leaves your computer</h2>
+      <p>Your words as text and the code being read go to the AI you chose. The sound of your voice stays with you. Obelus has no account, no server and no tracking.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Obelus is free software under the <a href="https://github.com/toneyavuz/obelus/blob/main/LICENSE">AGPL 3.0</a>.</p>
+  <p><a href="https://github.com/toneyavuz/obelus/issues">Report a problem</a></p>
+</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

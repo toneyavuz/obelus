@@ -22,6 +22,7 @@ so a fix for users does not have to wait for what is still being built.
    again and see that the approval is still there.
 6. Write into the draft what is new for the people who use Obelus, name fixed vulnerabilities, and publish it. Publishing
    starts the `publish` workflow.
+7. Set `version` in `site/app.js`, so the download page offers the files of the new release.
 
 ## Check a download
 
